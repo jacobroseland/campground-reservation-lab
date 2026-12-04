@@ -1,0 +1,11 @@
+{
+  "name": "campground-reservation-lab",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pinecrest Hollow: a fictional campground reservation app built as a learning project.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {}
+}

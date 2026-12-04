@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config'
 // never runs during tests.
 export default defineConfig({
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     // Pure-logic tests run in plain Node. We'll switch to jsdom when we add
     // our first component test.
     environment: 'node',

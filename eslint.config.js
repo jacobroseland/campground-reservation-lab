@@ -32,6 +32,42 @@ export default defineConfig([
     extends: [jsxA11y.flatConfigs.recommended],
   },
 
+  // Browser-reachable code must not use Node-only globals or modules. The
+  // shared tsconfig has to include Node types (scripts and src/server need
+  // them), and TypeScript can't keep them out of other files in the same
+  // project, so this rule enforces it. Server-only code lives in src/server/.
+  {
+    files: [
+      'src/components/**',
+      'src/routes/**',
+      'src/lib/**',
+      'src/styles/**',
+    ],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        {
+          name: 'process',
+          message: 'Node-only. Read configuration in src/server/.',
+        },
+        { name: 'Buffer', message: 'Node-only. Use it in src/server/.' },
+      ],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['node:*'], message: 'Node-only module.' },
+            {
+              group: ['pg'],
+              message: 'Database access belongs in src/server/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // Must stay last: turns off ESLint formatting rules that would fight with
   // Prettier, which owns formatting.
   eslintConfigPrettier,

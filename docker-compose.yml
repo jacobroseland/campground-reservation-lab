@@ -1,0 +1,35 @@
+# Local development database for Pinecrest Hollow. Nothing here is a secret:
+# the credentials only work on this machine, against throwaway data.
+services:
+  db:
+    # Pin the major version only. Minor releases (18.x) are safe to pick up,
+    # but a new major needs a dump/restore, so it must be a deliberate change.
+    image: postgres:18
+
+    environment:
+      # These apply only the FIRST time the volume is empty. Changing them
+      # later does nothing until the volume is removed.
+      POSTGRES_USER: campground
+      POSTGRES_PASSWORD: campground_dev_only
+      POSTGRES_DB: campground_dev
+
+    ports:
+      # 127.0.0.1 = reachable from this Mac only, not from your network.
+      - '127.0.0.1:5432:5432'
+
+    volumes:
+      # Named volume: survives `docker compose down`, removed only by
+      # `down -v` / `docker volume rm`. For Postgres 18+ it mounts at
+      # /var/lib/postgresql (older majors used .../data).
+      - pgdata:/var/lib/postgresql
+      # *.sql files here run once, on first start of an empty volume.
+      - ./db/docker-init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U campground -d campground_dev']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

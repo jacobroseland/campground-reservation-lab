@@ -6,6 +6,7 @@ I have worked with GraphQL and AWS AppSync alongside backend teams, but I want
 to build a deeper understanding of backend development, PostgreSQL, and AWS.
 
 Collaboration:
+
 - Explain non-trivial technical decisions and tradeoffs before implementing them.
 - Work in small steps so I can understand and review each one.
 - Don't write application code until I ask you to implement the agreed step.
@@ -14,6 +15,7 @@ Collaboration:
 - Ask me to make implementation choices when they are useful learning opportunities.
 
 Project direction:
+
 - Use TypeScript and React.
 - Explore TanStack Start, GraphQL, PostgreSQL, and AWS as the exercise progresses.
 - Begin locally; don't create cloud resources or sign up for paid services
@@ -22,6 +24,7 @@ Project direction:
 - Favor accessible, semantic HTML and maintainable, reusable components.
 
 AI workflow:
+
 - Help me learn Claude Code as we work, including its planning, permissions,
   project instructions, and review tools.
 - Explain when a feature or workflow would be useful rather than introducing

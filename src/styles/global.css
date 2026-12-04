@@ -1,3 +1,15 @@
+:root {
+  --color-text: #1f2a24;
+  --color-muted: #4a5a50;
+  --color-bg: #f6f4ee;
+  --color-surface: #ffffff;
+  --color-border: #c9d1c8;
+  --color-accent: #2f4a3a;
+  --color-accent-contrast: #f6f4ee;
+  --color-error: #a3201a;
+  --focus-ring: 3px solid #1a5fb4;
+}
+
 *,
 *::before,
 *::after {
@@ -12,14 +24,30 @@ body {
     'Segoe UI',
     sans-serif;
   line-height: 1.5;
-  color: #1f2a24;
-  background: #f6f4ee;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+/* Never remove focus indicators: keyboard users depend on them. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
 }
 
 .site-header {
   padding: 1rem 1.5rem;
-  background: #2f4a3a;
-  color: #f6f4ee;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
 }
 
 .site-name {

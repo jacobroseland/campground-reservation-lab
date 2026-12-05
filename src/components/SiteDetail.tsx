@@ -1,18 +1,23 @@
 import { Link } from '@tanstack/react-router'
+import { CAMPGROUND_TIME_ZONE_LABEL } from '../lib/campground'
 import { countNights, type DateSearchState } from '../lib/dates'
 import type { SiteSearchParams } from '../lib/filters'
-import { formatPrice } from '../lib/format'
+import { formatCalendarDate, formatPrice } from '../lib/format'
 import { plural } from '../lib/messages'
 import { getSiteImage } from '../lib/siteImages'
+import type { TonightInfo } from '../lib/tonight'
 import type { Site } from '../lib/types'
 import { DateRangeForm } from './DateRangeForm'
 import styles from './SiteDetail.module.css'
 import { StayEstimate } from './StayEstimate'
+import { TonightPill } from './TonightPill'
 
 interface SiteDetailProps {
   site: Site
   /** Whether the site is free for the searched dates; null when none were searched. */
   available: boolean | null
+  /** Tonight's status for this site; present only when no dates were searched. */
+  tonight: TonightInfo | null
   /** The URL's raw values, dates and filters, so the form and the links keep
       what was typed and "Back to campsites" restores the search. */
   search: SiteSearchParams
@@ -23,6 +28,7 @@ interface SiteDetailProps {
 export function SiteDetail({
   site,
   available,
+  tonight,
   search,
   dates,
   onSearch,
@@ -93,9 +99,14 @@ export function SiteDetail({
             preserved={search}
             onSearch={onSearch}
           />
+          {tonight && dates.status === 'none' && (
+            <div className={styles.tonight}>
+              <TonightPill status={tonight.statuses[site.id]} />
+            </div>
+          )}
           {/* Always rendered so a screen reader announces its text changing. */}
           <p role="status" className={styles.status}>
-            {availabilityMessage(dates, available)}
+            {availabilityMessage(dates, available, tonight)}
           </p>
           {dates.status === 'valid' && available && (
             <div className={styles.estimate}>
@@ -121,8 +132,13 @@ export function SiteDetail({
 function availabilityMessage(
   dates: DateSearchState,
   available: boolean | null,
+  tonight: TonightInfo | null,
 ): string {
-  if (dates.status === 'none') return 'Choose dates to check availability.'
+  if (dates.status === 'none') {
+    return tonight
+      ? `Showing tonight, ${formatCalendarDate(tonight.date)} (${CAMPGROUND_TIME_ZONE_LABEL}). Choose dates to check your full stay.`
+      : 'Choose dates to check availability.'
+  }
   if (dates.status === 'invalid') return 'Fix the dates to check availability.'
   const { checkIn, checkOut } = dates.range
   const stay = `from ${checkIn} to ${checkOut} (${plural(countNights(dates.range), 'night')})`

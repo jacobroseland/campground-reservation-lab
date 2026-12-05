@@ -168,3 +168,8 @@
     transform: translateX(3px);
   }
 }
+
+/* Tonight's status, between the type and the description. */
+.tonight {
+  margin-bottom: 0.5rem;
+}

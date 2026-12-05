@@ -88,3 +88,8 @@
   padding-top: var(--space-2);
   border-top: 1px solid var(--color-divider);
 }
+
+/* Tonight's status, above the availability message. */
+.tonight {
+  margin-top: 1rem;
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  addDays,
   countNights,
   evaluateDateSearch,
   isRealIsoDate,
@@ -208,5 +209,15 @@ describe('rangesOverlap', () => {
     expect(
       rangesOverlap(stay, { checkIn: '2027-09-01', checkOut: '2027-09-05' }),
     ).toBe(false)
+  })
+})
+
+describe('addDays', () => {
+  it('moves across month, year and leap-day boundaries', () => {
+    expect(addDays('2027-07-31', 1)).toBe('2027-08-01')
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+    expect(addDays('2028-02-28', 1)).toBe('2028-02-29')
+    expect(addDays('2027-03-01', -1)).toBe('2027-02-28')
+    expect(addDays('2027-07-10', 0)).toBe('2027-07-10')
   })
 })

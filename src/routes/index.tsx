@@ -9,7 +9,10 @@ import { searchSites } from '../server/sites.functions'
 export const Route = createFileRoute('/')({
   // The mock source has no "featured" query, so fetch every site and pick the
   // featured ones by slug. A database version would ask for just these.
-  loader: async () => pickFeatured(await searchSites({ data: {} })),
+  loader: async () => {
+    const { sites, tonight } = await searchSites({ data: {} })
+    return { featured: pickFeatured(sites), tonight }
+  },
   head: () => ({
     meta: [
       { title: 'Pinecrest Hollow | A fictional forest campground' },
@@ -24,12 +27,12 @@ export const Route = createFileRoute('/')({
 })
 
 function Home() {
-  const featured = Route.useLoaderData()
+  const { featured, tonight } = Route.useLoaderData()
   return (
     <>
       <HomeHero />
       <ActivityHighlights />
-      <FeaturedSites sites={featured} />
+      <FeaturedSites sites={featured} tonight={tonight} />
       <PlanYourStay />
     </>
   )

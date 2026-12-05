@@ -2,9 +2,11 @@ import { Link } from '@tanstack/react-router'
 import { filtersToSearch, type SiteFilters } from '../lib/filters'
 import { formatPrice } from '../lib/format'
 import { getSiteImage } from '../lib/siteImages'
+import type { TonightStatus } from '../lib/tonight'
 import type { DateRange, Site } from '../lib/types'
 import styles from './SiteCard.module.css'
 import { StayEstimate } from './StayEstimate'
+import { TonightPill } from './TonightPill'
 
 interface SiteCardProps {
   site: Site
@@ -14,9 +16,11 @@ interface SiteCardProps {
   /** The active filters. Like the dates, the card's link carries them, so
       "Back to campsites" can restore the search. */
   filters?: SiteFilters
+  /** Tonight's status, shown as a pill. Only given when no dates were searched. */
+  tonight?: TonightStatus
 }
 
-export function SiteCard({ site, range, filters }: SiteCardProps) {
+export function SiteCard({ site, range, filters, tonight }: SiteCardProps) {
   const image = getSiteImage(site.slug)
 
   return (
@@ -57,6 +61,11 @@ export function SiteCard({ site, range, filters }: SiteCardProps) {
         <p className={styles.type}>
           {site.type === 'rv' ? 'RV site' : 'Tent site'}
         </p>
+        {tonight && (
+          <div className={styles.tonight}>
+            <TonightPill status={tonight} />
+          </div>
+        )}
         <p className={styles.description}>{site.description}</p>
         <dl className={styles.details}>
           <div>

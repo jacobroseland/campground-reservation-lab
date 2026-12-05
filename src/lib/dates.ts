@@ -120,6 +120,13 @@ function toUtcDay(isoDate: string): number {
   return Date.UTC(year, month - 1, day)
 }
 
+/** The ISO date `days` after (or, if negative, before) a valid ISO date. UTC arithmetic only. */
+export function addDays(isoDate: string, days: number): string {
+  return new Date(toUtcDay(isoDate) + days * MS_PER_DAY)
+    .toISOString()
+    .slice(0, 10)
+}
+
 /** Whole nights in a range of valid ISO dates. */
 export function countNights(range: DateRange): number {
   return Math.round(

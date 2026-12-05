@@ -11,9 +11,8 @@ import {
   type FilterState,
 } from '../lib/filters'
 import { summarizeSearch } from '../lib/messages'
-import type { Site } from '../lib/types'
 import styles from './sites.module.css'
-import { searchSites } from '../server/sites.functions'
+import { searchSites, type SearchResult } from '../server/sites.functions'
 
 export const Route = createFileRoute('/sites')({
   // 1. URL -> typed values. Never throws, so a bad URL can't cause an error page.
@@ -32,10 +31,12 @@ export const Route = createFileRoute('/sites')({
   // 3. Runs before the page renders: on the server for the first request (so
   //    the HTML arrives with results), in the browser for later navigations.
   //    An invalid search never reaches the server function.
-  loader: async ({ deps }): Promise<Site[]> => {
+  loader: async ({ deps }): Promise<SearchResult> => {
     const state = evaluateDateSearch(deps.checkIn, deps.checkOut)
     const filters = evaluateFilters(deps)
-    if (state.status === 'invalid' || filters.status === 'invalid') return []
+    if (state.status === 'invalid' || filters.status === 'invalid') {
+      return { sites: [] }
+    }
     return searchSites({
       data: {
         ...(state.status === 'valid' ? state.range : {}),
@@ -51,7 +52,7 @@ export const Route = createFileRoute('/sites')({
 function SitesPage() {
   const search = Route.useSearch()
   const { checkIn, checkOut, type, guests, hookups } = search
-  const sites = Route.useLoaderData()
+  const { sites, tonight } = Route.useLoaderData()
   const navigate = Route.useNavigate()
   const state = evaluateDateSearch(checkIn, checkOut)
   const filters = evaluateFilters(search)
@@ -103,6 +104,7 @@ function SitesPage() {
       <SearchResults
         status={summarizeSearch(state, sites.length, filters)}
         sites={sites}
+        tonight={tonight}
         range={state.status === 'valid' ? state.range : undefined}
         filters={filters.status === 'valid' ? filters.filters : undefined}
         emptyHint={emptyHint(state, filters)}

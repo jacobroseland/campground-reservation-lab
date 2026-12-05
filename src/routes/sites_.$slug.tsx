@@ -47,7 +47,7 @@ export const Route = createFileRoute('/sites_/$slug')({
 })
 
 function SiteDetailPage() {
-  const { site, available } = Route.useLoaderData()
+  const { site, available, tonight } = Route.useLoaderData()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const state = evaluateDateSearch(search.checkIn, search.checkOut)
@@ -58,6 +58,7 @@ function SiteDetailPage() {
         // `site` is never null here: the loader throws notFound() first.
         site={site!}
         available={available}
+        tonight={tonight}
         search={search}
         dates={state}
         onSearch={(dates) =>

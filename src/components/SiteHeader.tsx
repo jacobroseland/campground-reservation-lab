@@ -21,16 +21,11 @@ export function SiteHeader() {
                 Campsites
               </Link>
             </li>
-            {/* Plain anchors to homepage sections: a hash link must not be
-                marked as "the current page", and these work from any page. */}
+            {/* A plain anchor to a homepage section: a hash link must not be
+                marked as "the current page", and it works from any page. */}
             <li>
               <a href="/#activities" className={styles.link}>
                 Activities
-              </a>
-            </li>
-            <li>
-              <a href="/#plan-your-stay" className={styles.link}>
-                Plan Your Stay
               </a>
             </li>
           </ul>

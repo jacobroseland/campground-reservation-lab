@@ -10,9 +10,11 @@ interface SiteCardProps {
   /** The searched stay. When present, the card shows an estimated subtotal
       and its link carries the dates to the detail page. */
   range?: DateRange
+  /** Show the short description and a "View details" cue (homepage featured cards). */
+  showDescription?: boolean
 }
 
-export function SiteCard({ site, range }: SiteCardProps) {
+export function SiteCard({ site, range, showDescription }: SiteCardProps) {
   const image = getSiteImage(site.slug)
 
   return (
@@ -49,6 +51,9 @@ export function SiteCard({ site, range }: SiteCardProps) {
         <p className={styles.type}>
           {site.type === 'rv' ? 'RV site' : 'Tent site'}
         </p>
+        {showDescription && (
+          <p className={styles.description}>{site.description}</p>
+        )}
         <dl className={styles.details}>
           <div>
             <dt>Sleeps</dt>
@@ -63,6 +68,13 @@ export function SiteCard({ site, range }: SiteCardProps) {
             <dd>{formatPrice(site.nightlyPriceCents)} per night</dd>
           </div>
         </dl>
+        {showDescription && (
+          // Visual cue only: the card's one link (the site name) already says
+          // where it goes, so this is hidden from screen readers.
+          <p className={styles.cue} aria-hidden="true">
+            View details <span className={styles.arrow}>&rarr;</span>
+          </p>
+        )}
         {range && (
           <div className={styles.estimate}>
             <StayEstimate

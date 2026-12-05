@@ -9,14 +9,18 @@ import type { Reservation, Site } from '../lib/types'
 // Slugs are hand-written, lowercase and permanent: they appear in URLs
 // (/sites/fern-hollow) and name the image files, so never derive or rename them.
 // Descriptions are placeholder copy meant to be revised. Keep them to facts we
-// have decided on (type, sleeps, hookups); that is a review habit, not a test.
+// have decided on; that is a review habit, not a test. Decided so far, beyond
+// type, sleeps, hookups and price (campground level): forest, river, a lake,
+// hiking trails, fishing. Decided per site: Fern Hollow is a fern-lined forest
+// clearing; Lakeview Point has a view of the lake; Aspen Bend is riverside.
+// Other sites keep generic text until we decide what makes them distinctive.
 export const sites: readonly Site[] = [
   {
     id: 'site-01',
     name: 'Fern Hollow',
     slug: 'fern-hollow',
     description:
-      'A tent site for up to four campers, a simple and welcoming base for a weekend outdoors.',
+      'A fern-lined forest clearing with space for a family-sized tent.',
     type: 'tent',
     maxOccupancy: 4,
     hasHookups: false,
@@ -38,7 +42,7 @@ export const sites: readonly Site[] = [
     name: 'Lakeview Point',
     slug: 'lakeview-point',
     description:
-      'A tent site for a bigger group, with room to sleep up to six.',
+      'Our largest tent site, with room for six and a view of the lake.',
     type: 'tent',
     maxOccupancy: 6,
     hasHookups: false,
@@ -69,7 +73,8 @@ export const sites: readonly Site[] = [
     id: 'site-06',
     name: 'Aspen Bend',
     slug: 'aspen-bend',
-    description: 'An RV site with hookups for up to four people.',
+    description:
+      'A riverside RV site with hookups, tucked among aspens on a bend in the river.',
     type: 'rv',
     maxOccupancy: 4,
     hasHookups: true,

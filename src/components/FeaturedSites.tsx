@@ -15,7 +15,7 @@ export function FeaturedSites({ sites }: { sites: Site[] }) {
           From simple tent sites to RV sites with hookups, there is a spot for
           every kind of getaway.
         </p>
-        <SiteGrid sites={sites} />
+        <SiteGrid sites={sites} showDescriptions />
         <p className={styles.more}>
           <Link to="/sites" className={styles.button}>
             Compare all campsites

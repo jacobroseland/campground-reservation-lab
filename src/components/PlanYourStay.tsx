@@ -3,11 +3,7 @@ import styles from './PlanYourStay.module.css'
 
 export function PlanYourStay() {
   return (
-    <section
-      id="plan-your-stay"
-      aria-labelledby="plan-heading"
-      className={styles.section}
-    >
+    <section aria-labelledby="plan-heading" className={styles.section}>
       <div className={`container ${styles.inner}`}>
         <h2 id="plan-heading" className={styles.heading}>
           Plan your Pinecrest Hollow getaway

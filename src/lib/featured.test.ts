@@ -24,6 +24,11 @@ describe('pickFeatured', () => {
     expect(pickFeatured([site('a')], ['nope', 'a'])).toHaveLength(1)
   })
 
+  it('shows both tent and RV sites', () => {
+    const types = new Set(pickFeatured(mockSites).map((s) => s.type))
+    expect(types).toEqual(new Set(['tent', 'rv']))
+  })
+
   it('every featured slug exists in the mock data, without duplicates', () => {
     expect(pickFeatured(mockSites).map((s) => s.slug)).toEqual(FEATURED_SLUGS)
     expect(new Set(FEATURED_SLUGS).size).toBe(FEATURED_SLUGS.length)

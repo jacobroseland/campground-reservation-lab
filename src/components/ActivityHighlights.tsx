@@ -3,7 +3,8 @@ import { FishIcon, PineIcon, TrailIcon } from './ActivityIcons'
 import styles from './ActivityHighlights.module.css'
 
 // Campground-level highlights only: the forest, the river, the trails and the
-// fishing. Nothing here says where any individual campsite is.
+// fishing (the campground also has a lake, not yet mentioned here). Nothing
+// here says where any individual campsite is.
 const highlights: { icon: ReactNode; title: string; text: string }[] = [
   {
     icon: <TrailIcon />,

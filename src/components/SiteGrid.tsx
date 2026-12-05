@@ -6,15 +6,21 @@ import styles from './SiteGrid.module.css'
 export function SiteGrid({
   sites,
   range,
+  showDescriptions,
 }: {
   sites: Site[]
   range?: DateRange
+  showDescriptions?: boolean
 }) {
   return (
     <ul className={styles.list}>
       {sites.map((site) => (
         <li key={site.id}>
-          <SiteCard site={site} range={range} />
+          <SiteCard
+            site={site}
+            range={range}
+            showDescription={showDescriptions}
+          />
         </li>
       ))}
     </ul>

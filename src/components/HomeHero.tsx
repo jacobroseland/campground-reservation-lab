@@ -1,5 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { DateRangeForm } from './DateRangeForm'
+import { FilterFields } from './FilterFields'
 import styles from './HomeHero.module.css'
 import { Treeline } from './Treeline'
 
@@ -29,12 +30,21 @@ export function HomeHero() {
       </section>
       <div className={`container ${styles.search}`}>
         <div className={styles.searchCard}>
-          {/* A plain GET form to /sites: it works without JavaScript. Invalid
-              dates are explained on the results page. */}
+          {/* A plain GET form to /sites: it works without JavaScript, and the
+              dates and filters travel in the query string. Invalid values are
+              explained on the results page. */}
           <DateRangeForm
             checkIn={undefined}
             checkOut={undefined}
             problems={[]}
+            filters={
+              <FilterFields
+                type={undefined}
+                guests={undefined}
+                hookups={undefined}
+                problems={[]}
+              />
+            }
             onSearch={(search) => navigate({ to: '/sites', search })}
           />
         </div>

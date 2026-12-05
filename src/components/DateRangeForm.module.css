@@ -2,16 +2,24 @@
   margin: 0;
 }
 
-.fieldset {
-  margin: 0;
-  padding: 1rem;
+/* The one visual panel that holds the dates and, when present, the filters. */
+.panel {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0.5rem;
 }
 
+/* The dates group has no box of its own; the panel draws it. */
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+}
+
 .legend {
-  padding: 0 0.5rem;
+  padding: 0;
+  margin-bottom: 0.5rem;
   font-weight: 600;
 }
 
@@ -153,12 +161,11 @@
   }
 }
 
-/* The filters collapse into a disclosure that looks like the date fieldset. */
+/* The filters collapse into a disclosure at the bottom of the same panel,
+   separated from the dates by a thin divider and no extra gap. */
 .disclosure {
   padding: 0 1rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-top: 1px solid var(--color-divider);
 }
 
 .summary {

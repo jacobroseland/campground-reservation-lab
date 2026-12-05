@@ -161,25 +161,31 @@ export function DateRangeForm({
       onSubmit={handleSubmit}
       className={styles.form}
     >
-      <fieldset className={styles.fieldset}>
-        <legend className={styles.legend}>Stay dates</legend>
-        <div className={styles.fields}>
-          <DateField
-            label="Check-in"
-            name="checkIn"
-            urlValue={checkIn}
-            problem={problems.find((p) => p.field === 'checkIn')}
-          />
-          <DateField
-            label="Check-out"
-            name="checkOut"
-            urlValue={checkOut}
-            problem={problems.find((p) => p.field === 'checkOut')}
-          />
-          {!filters && submit}
-        </div>
-      </fieldset>
-      {filters}
+      {/* One visual panel: the dates, then (when given) the filters directly
+          underneath. Only the dates are the "Stay dates" group; the filters
+          are their own disclosure, so screen readers don't announce them as
+          part of the dates. */}
+      <div className={styles.panel}>
+        <fieldset className={styles.fieldset}>
+          <legend className={styles.legend}>Stay dates</legend>
+          <div className={styles.fields}>
+            <DateField
+              label="Check-in"
+              name="checkIn"
+              urlValue={checkIn}
+              problem={problems.find((p) => p.field === 'checkIn')}
+            />
+            <DateField
+              label="Check-out"
+              name="checkOut"
+              urlValue={checkOut}
+              problem={problems.find((p) => p.field === 'checkOut')}
+            />
+            {!filters && submit}
+          </div>
+        </fieldset>
+        {filters}
+      </div>
       {filters && <div className={styles.actions}>{submit}</div>}
       {preserved &&
         (['type', 'guests', 'hookups'] as const).map((name) =>

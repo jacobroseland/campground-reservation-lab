@@ -105,3 +105,10 @@ main {
 [id] {
   scroll-margin-top: var(--space-4);
 }
+
+/* The Activities section sits right under the search card that overlaps the
+   hero. A small negative offset lands its heading near the top and keeps the
+   card (and its shadow) out of view. Applies to the nav link /#activities. */
+#activities {
+  scroll-margin-top: calc(var(--space-2) * -1);
+}

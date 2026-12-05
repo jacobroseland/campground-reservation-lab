@@ -1,0 +1,41 @@
+.heading {
+  margin: var(--space-4) 0 var(--space-4);
+  font-size: 1.75rem;
+  text-align: center;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+.item {
+  text-align: center;
+}
+
+.icon {
+  display: inline-flex;
+  margin-bottom: var(--space-2);
+  color: var(--color-accent);
+}
+
+.title {
+  margin: 0 0 var(--space-1);
+  font-size: 1.25rem;
+}
+
+.text {
+  max-width: 24rem;
+  margin: 0 auto;
+  color: var(--color-muted);
+}

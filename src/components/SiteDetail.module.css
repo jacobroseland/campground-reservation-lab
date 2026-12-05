@@ -1,0 +1,90 @@
+.back {
+  margin: 0 0 var(--space-3);
+}
+
+.type {
+  margin: -0.5rem 0 var(--space-3);
+  color: var(--color-muted);
+}
+
+.figure {
+  margin: 0 0 var(--space-4);
+}
+
+/* Wide banner crop; the files keep their own shape and the per-site focal
+   point (set inline) stays in view. */
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  /* On very wide screens 16:9 would push the facts below the fold, so the
+     banner gets wider than 16:9 there; the focal point keeps the subject. */
+  max-height: 26rem;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  background: var(--color-divider);
+}
+
+.caption {
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.columns {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 48rem) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+    align-items: start;
+  }
+}
+
+.columns h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.375rem;
+}
+
+.description {
+  margin: 0 0 var(--space-3);
+  max-width: 40rem;
+}
+
+.facts {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 24rem;
+  margin: 0;
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.facts dt {
+  color: var(--color-muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.status {
+  margin: var(--space-3) 0 var(--space-2);
+  font-weight: 600;
+}
+
+.estimate {
+  max-width: 28rem;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-divider);
+}

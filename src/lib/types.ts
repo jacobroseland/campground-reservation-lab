@@ -3,6 +3,14 @@ export type SiteType = 'tent' | 'rv'
 export interface Site {
   id: string
   name: string
+  /**
+   * Readable, permanent URL key, e.g. 'fern-hollow'. Lowercase letters, digits
+   * and single hyphens. Unlike `id`, it means the same thing in every data
+   * source, so links and bookmarks survive a change of source.
+   */
+  slug: string
+  /** Short fictional blurb. Must not claim amenities we haven't decided on. */
+  description: string
   type: SiteType
   maxOccupancy: number
   hasHookups: boolean

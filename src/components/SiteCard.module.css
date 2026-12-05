@@ -1,9 +1,30 @@
 .card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  padding: 1rem;
+  overflow: hidden;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0.5rem;
+}
+
+/* The files keep their original shape; the card crops them to 3:2, keeping the
+   per-site focal point (set inline) in view. */
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--color-divider);
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
 }
 
 .name {
@@ -20,7 +41,7 @@
 .details {
   display: grid;
   gap: 0.25rem;
-  margin: 0;
+  margin: 0 0 0.75rem;
 }
 
 .details > div {
@@ -37,4 +58,37 @@
   margin: 0;
   font-weight: 600;
   text-align: right;
+}
+
+/* Pushed to the bottom so subtotals line up across cards in a row. */
+.estimate {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-divider);
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Stretches the link's click area over the whole card. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.name .link:hover {
+  text-decoration: underline;
+}
+
+/* The link's own outline would hug just the name, so outline the card instead. */
+.link:focus-visible {
+  outline: none;
+}
+
+.card:has(.link:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }

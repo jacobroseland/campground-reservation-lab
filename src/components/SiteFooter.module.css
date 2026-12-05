@@ -1,0 +1,23 @@
+.footer {
+  background: var(--color-accent-dark);
+  color: var(--color-accent-contrast);
+}
+
+.inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-5) var(--page-gutter);
+}
+
+.name {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.note {
+  max-width: 45rem;
+  margin: 0;
+  font-size: 0.875rem;
+}

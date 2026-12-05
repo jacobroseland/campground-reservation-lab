@@ -1,16 +1,36 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
+import { ActivityHighlights } from '../components/ActivityHighlights'
+import { FeaturedSites } from '../components/FeaturedSites'
+import { HomeHero } from '../components/HomeHero'
+import { PlanYourStay } from '../components/PlanYourStay'
+import { pickFeatured } from '../lib/featured'
+import { searchSites } from '../server/sites.functions'
 
 export const Route = createFileRoute('/')({
+  // The mock source has no "featured" query, so fetch every site and pick the
+  // featured ones by slug. A database version would ask for just these.
+  loader: async () => pickFeatured(await searchSites({ data: {} })),
+  head: () => ({
+    meta: [
+      { title: 'Pinecrest Hollow | A fictional forest campground' },
+      {
+        name: 'description',
+        content:
+          'Pinecrest Hollow is a fictional forest campground with a river, hiking trails and fishing. Search dates and browse campsites.',
+      },
+    ],
+  }),
   component: Home,
 })
 
 function Home() {
+  const featured = Route.useLoaderData()
   return (
     <>
-      <h1>Welcome to Pinecrest Hollow</h1>
-      <p>
-        <Link to="/sites">Browse campsites</Link>
-      </p>
+      <HomeHero />
+      <ActivityHighlights />
+      <FeaturedSites sites={featured} />
+      <PlanYourStay />
     </>
   )
 }

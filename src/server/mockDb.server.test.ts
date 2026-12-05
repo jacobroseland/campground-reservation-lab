@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { findAvailableSites } from '../lib/availability'
 import { isRealIsoDate, rangesOverlap } from '../lib/dates'
+import { siteImages } from '../lib/siteImages'
 import { reservations, sites } from './mockDb.server'
 
 // The mock data is hand-written, so a typo here would quietly skew every page
@@ -14,6 +15,27 @@ describe('mock data', () => {
     expect(new Set(reservations.map((r) => r.id)).size).toBe(
       reservations.length,
     )
+  })
+
+  it('has unique, URL-safe slugs', () => {
+    expect(new Set(sites.map((s) => s.slug)).size).toBe(sites.length)
+    for (const site of sites) {
+      expect(site.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    }
+  })
+
+  it('has exactly one image entry per site slug', () => {
+    expect(sites.map((s) => s.slug).sort()).toEqual(
+      Object.keys(siteImages).sort(),
+    )
+  })
+
+  it('has non-empty, reasonably short descriptions', () => {
+    for (const site of sites) {
+      expect(site.description.trim()).toBe(site.description)
+      expect(site.description.length).toBeGreaterThan(20)
+      expect(site.description.length).toBeLessThanOrEqual(160)
+    }
   })
 
   it('has a mix of tent and RV sites with sensible values', () => {

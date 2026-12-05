@@ -1,0 +1,129 @@
+import { Link } from '@tanstack/react-router'
+import {
+  countNights,
+  type DateSearchParams,
+  type DateSearchState,
+} from '../lib/dates'
+import { formatPrice } from '../lib/format'
+import { plural } from '../lib/messages'
+import { getSiteImage } from '../lib/siteImages'
+import type { Site } from '../lib/types'
+import { DateRangeForm } from './DateRangeForm'
+import styles from './SiteDetail.module.css'
+import { StayEstimate } from './StayEstimate'
+
+interface SiteDetailProps {
+  site: Site
+  /** Whether the site is free for the searched dates; null when none were searched. */
+  available: boolean | null
+  /** The URL's raw values, so the form and the links keep what was typed. */
+  search: DateSearchParams
+  dates: DateSearchState
+  onSearch: (values: DateSearchParams) => void
+}
+
+export function SiteDetail({
+  site,
+  available,
+  search,
+  dates,
+  onSearch,
+}: SiteDetailProps) {
+  const image = getSiteImage(site.slug)
+
+  return (
+    <article>
+      <p className={styles.back}>
+        <Link to="/sites" search={search}>
+          <span aria-hidden="true">&larr; </span>Back to campsites
+        </Link>
+      </p>
+      <h1>{site.name}</h1>
+      <p className={styles.type}>
+        {site.type === 'rv' ? 'RV site' : 'Tent site'}
+      </p>
+
+      {image && (
+        <figure className={styles.figure}>
+          <img
+            className={styles.image}
+            src={image.src}
+            srcSet={image.srcSet}
+            sizes="(min-width: 76rem) 72rem, 100vw"
+            width={image.width}
+            height={image.height}
+            alt={image.alt}
+            // The main image of the page: load it first.
+            fetchPriority="high"
+            style={{ objectPosition: image.objectPosition }}
+          />
+          <figcaption className={styles.caption}>
+            Illustration, not a photograph.
+          </figcaption>
+        </figure>
+      )}
+
+      <div className={styles.columns}>
+        <section aria-labelledby="about-heading">
+          <h2 id="about-heading">About this site</h2>
+          <p className={styles.description}>{site.description}</p>
+          <dl className={styles.facts}>
+            <div>
+              <dt>Sleeps</dt>
+              <dd>{site.maxOccupancy}</dd>
+            </div>
+            <div>
+              <dt>Hookups</dt>
+              <dd>{site.hasHookups ? 'Yes' : 'No'}</dd>
+            </div>
+            <div>
+              <dt>Price</dt>
+              <dd>{formatPrice(site.nightlyPriceCents)} per night</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="availability-heading">
+          <h2 id="availability-heading">Availability</h2>
+          <DateRangeForm
+            checkIn={search.checkIn}
+            checkOut={search.checkOut}
+            problems={dates.status === 'invalid' ? dates.problems : []}
+            action={`/sites/${site.slug}`}
+            onSearch={onSearch}
+          />
+          {/* Always rendered so a screen reader announces its text changing. */}
+          <p role="status" className={styles.status}>
+            {availabilityMessage(dates, available)}
+          </p>
+          {dates.status === 'valid' && available && (
+            <div className={styles.estimate}>
+              <StayEstimate
+                nightlyPriceCents={site.nightlyPriceCents}
+                range={dates.range}
+              />
+            </div>
+          )}
+          {dates.status === 'valid' && available === false && (
+            <p>
+              <Link to="/sites" search={search}>
+                See campsites available for these dates
+              </Link>
+            </p>
+          )}
+        </section>
+      </div>
+    </article>
+  )
+}
+
+function availabilityMessage(
+  dates: DateSearchState,
+  available: boolean | null,
+): string {
+  if (dates.status === 'none') return 'Choose dates to check availability.'
+  if (dates.status === 'invalid') return 'Fix the dates to check availability.'
+  const { checkIn, checkOut } = dates.range
+  const stay = `from ${checkIn} to ${checkOut} (${plural(countNights(dates.range), 'night')})`
+  return available ? `Available ${stay}.` : `Not available ${stay}.`
+}

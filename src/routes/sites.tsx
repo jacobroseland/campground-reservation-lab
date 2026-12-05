@@ -37,7 +37,7 @@ function SitesPage() {
   const state = evaluateDateSearch(checkIn, checkOut)
 
   return (
-    <>
+    <div className="container">
       <h1>Campsites</h1>
       <DateRangeForm
         checkIn={checkIn}
@@ -60,7 +60,8 @@ function SitesPage() {
       <SearchResults
         status={summarizeSearch(state, sites.length)}
         sites={sites}
+        range={state.status === 'valid' ? state.range : undefined}
       />
-    </>
+    </div>
   )
 }

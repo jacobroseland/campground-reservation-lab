@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   findAvailableSites,
+  findSiteBySlug,
   InvalidSearchError,
   parseAvailabilityInput,
+  parseSiteLookupInput,
 } from './availability'
 import type { Reservation, Site } from './types'
 
@@ -10,6 +12,8 @@ function site(id: string): Site {
   return {
     id,
     name: `Site ${id}`,
+    slug: `site-${id}`,
+    description: 'A test site.',
     type: 'tent',
     maxOccupancy: 4,
     hasHookups: false,
@@ -140,5 +144,49 @@ describe('parseAvailabilityInput', () => {
     expect(() => parseAvailabilityInput(input as never)).toThrow(
       InvalidSearchError,
     )
+  })
+})
+
+describe('findSiteBySlug', () => {
+  it('finds a site by its exact slug', () => {
+    expect(findSiteBySlug(sites, 'site-b')?.id).toBe('b')
+  })
+
+  it('does not fold case, trim, or match inherited property names', () => {
+    expect(findSiteBySlug(sites, 'Site-B')).toBeUndefined()
+    expect(findSiteBySlug(sites, ' site-b')).toBeUndefined()
+    expect(findSiteBySlug(sites, 'constructor')).toBeUndefined()
+    expect(findSiteBySlug(sites, '')).toBeUndefined()
+  })
+})
+
+describe('parseSiteLookupInput', () => {
+  it('accepts a slug alone', () => {
+    expect(parseSiteLookupInput({ slug: 'site-a' })).toEqual({ slug: 'site-a' })
+  })
+
+  it('accepts a slug with valid dates', () => {
+    expect(
+      parseSiteLookupInput({
+        slug: 'site-a',
+        checkIn: '2027-07-10',
+        checkOut: '2027-07-12',
+      }),
+    ).toEqual({
+      slug: 'site-a',
+      range: { checkIn: '2027-07-10', checkOut: '2027-07-12' },
+    })
+  })
+
+  it('rejects bad input and bad dates', () => {
+    const bad = (input: unknown) =>
+      parseSiteLookupInput(input as Parameters<typeof parseSiteLookupInput>[0])
+    expect(() => bad(undefined)).toThrow(InvalidSearchError)
+    expect(() => bad(['site-a'])).toThrow(InvalidSearchError)
+    expect(() => bad({ slug: 5 })).toThrow(/slug must be a string/)
+    expect(() => bad({})).toThrow(InvalidSearchError)
+    expect(() =>
+      bad({ slug: 'a', checkIn: '2027-07-12', checkOut: '2027-07-10' }),
+    ).toThrow(InvalidSearchError)
   })
 })

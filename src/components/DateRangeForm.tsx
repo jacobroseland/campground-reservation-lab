@@ -80,12 +80,14 @@ interface DateRangeFormProps {
   checkIn: string | undefined
   checkOut: string | undefined
   problems: DateProblem[]
+  /** Where the no-JavaScript GET submit goes. Defaults to the campsite list. */
+  action?: string
   onSearch: (values: DateSearchParams) => void
 }
 
 /**
  * A plain GET form, so it works without JavaScript: the browser sends
- * `/sites?checkIn=…&checkOut=…` itself. With JavaScript, `onSubmit` navigates
+ * `<action>?checkIn=…&checkOut=…` itself. With JavaScript, `onSubmit` navigates
  * client-side to the same URL instead, with no page reload.
  *
  * `noValidate` and the absence of `required` or `min` are deliberate: the
@@ -96,6 +98,7 @@ export function DateRangeForm({
   checkIn,
   checkOut,
   problems,
+  action = '/sites',
   onSearch,
 }: DateRangeFormProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -112,7 +115,7 @@ export function DateRangeForm({
   return (
     <form
       method="get"
-      action="/sites"
+      action={action}
       noValidate
       onSubmit={handleSubmit}
       className={styles.form}

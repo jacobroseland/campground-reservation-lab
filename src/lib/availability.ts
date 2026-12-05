@@ -78,3 +78,35 @@ export function parseAvailabilityInput(
     state.problems,
   )
 }
+
+/** The site with this exact slug, or undefined. Slugs are matched exactly: no case folding. */
+export function findSiteBySlug(
+  sites: readonly Site[],
+  slug: string,
+): Site | undefined {
+  return sites.find((site) => site.slug === slug)
+}
+
+/** What the single-site server function's handler receives after validation. */
+export interface SiteLookupInput extends AvailabilityInput {
+  slug: string
+}
+
+/**
+ * Validator for looking up one site, optionally with dates. Dates follow the
+ * same rules as `parseAvailabilityInput`; the slug only has to be a string,
+ * because an unknown slug is a normal "not found", not a bad request.
+ */
+export function parseSiteLookupInput(
+  input: (DateSearchParams & { slug: string }) | undefined,
+): SiteLookupInput {
+  const value: unknown = input
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new InvalidSearchError('Site lookup input must be an object.')
+  }
+  const { slug, ...dates } = value as Record<string, unknown>
+  if (typeof slug !== 'string') {
+    throw new InvalidSearchError('slug must be a string.')
+  }
+  return { slug, ...parseAvailabilityInput(dates as DateSearchParams) }
+}

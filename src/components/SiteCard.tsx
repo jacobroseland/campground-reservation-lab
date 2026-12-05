@@ -1,28 +1,77 @@
+import { Link } from '@tanstack/react-router'
 import { formatPrice } from '../lib/format'
-import type { Site } from '../lib/types'
+import { getSiteImage } from '../lib/siteImages'
+import type { DateRange, Site } from '../lib/types'
 import styles from './SiteCard.module.css'
+import { StayEstimate } from './StayEstimate'
 
-export function SiteCard({ site }: { site: Site }) {
+interface SiteCardProps {
+  site: Site
+  /** The searched stay. When present, the card shows an estimated subtotal
+      and its link carries the dates to the detail page. */
+  range?: DateRange
+}
+
+export function SiteCard({ site, range }: SiteCardProps) {
+  const image = getSiteImage(site.slug)
+
   return (
     <article className={styles.card}>
-      <h2 className={styles.name}>{site.name}</h2>
-      <p className={styles.type}>
-        {site.type === 'rv' ? 'RV site' : 'Tent site'}
-      </p>
-      <dl className={styles.details}>
-        <div>
-          <dt>Sleeps</dt>
-          <dd>{site.maxOccupancy}</dd>
-        </div>
-        <div>
-          <dt>Hookups</dt>
-          <dd>{site.hasHookups ? 'Yes' : 'No'}</dd>
-        </div>
-        <div>
-          <dt>Price</dt>
-          <dd>{formatPrice(site.nightlyPriceCents)} per night</dd>
-        </div>
-      </dl>
+      {image && (
+        // Decorative: the site name right below says what this is, and the
+        // scenery isn't a statement of fact. Detail pages use the full alt text.
+        <img
+          className={styles.image}
+          src={image.src}
+          srcSet={image.srcSet}
+          sizes="(min-width: 48rem) 18rem, calc(100vw - 2rem)"
+          width={image.width}
+          height={image.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          style={{ objectPosition: image.objectPosition }}
+        />
+      )}
+      <div className={styles.body}>
+        <h2 className={styles.name}>
+          {/* One link per card, named by the site name. Its ::after stretches
+              over the whole card, so the entire card is clickable. */}
+          <Link
+            to="/sites/$slug"
+            params={{ slug: site.slug }}
+            search={{ checkIn: range?.checkIn, checkOut: range?.checkOut }}
+            className={styles.link}
+          >
+            {site.name}
+          </Link>
+        </h2>
+        <p className={styles.type}>
+          {site.type === 'rv' ? 'RV site' : 'Tent site'}
+        </p>
+        <dl className={styles.details}>
+          <div>
+            <dt>Sleeps</dt>
+            <dd>{site.maxOccupancy}</dd>
+          </div>
+          <div>
+            <dt>Hookups</dt>
+            <dd>{site.hasHookups ? 'Yes' : 'No'}</dd>
+          </div>
+          <div>
+            <dt>Price</dt>
+            <dd>{formatPrice(site.nightlyPriceCents)} per night</dd>
+          </div>
+        </dl>
+        {range && (
+          <div className={styles.estimate}>
+            <StayEstimate
+              nightlyPriceCents={site.nightlyPriceCents}
+              range={range}
+            />
+          </div>
+        )}
+      </div>
     </article>
   )
 }

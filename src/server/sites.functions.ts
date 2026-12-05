@@ -1,5 +1,11 @@
 import { createServerFn } from '@tanstack/react-start'
-import { findAvailableSites, parseAvailabilityInput } from '../lib/availability'
+import {
+  findAvailableSites,
+  findSiteBySlug,
+  parseAvailabilityInput,
+  parseSiteLookupInput,
+} from '../lib/availability'
+import type { Site } from '../lib/types'
 import { reservations, sites } from './mockDb.server'
 
 /**
@@ -17,3 +23,22 @@ export const searchSites = createServerFn({ method: 'GET' })
   .handler(async ({ data }) =>
     findAvailableSites(sites, reservations, data.range),
   )
+
+export interface SiteLookupResult {
+  /** Null when no site has this slug. */
+  site: Site | null
+  /** Null when no dates were given (or there is no site); else whether it is free. */
+  available: boolean | null
+}
+
+/** One site by slug, plus whether it is free for the dates, when given. */
+export const getSite = createServerFn({ method: 'GET' })
+  .validator(parseSiteLookupInput)
+  .handler(async ({ data }): Promise<SiteLookupResult> => {
+    const site = findSiteBySlug(sites, data.slug)
+    if (!site) return { site: null, available: null }
+    if (!data.range) return { site, available: null }
+    const available =
+      findAvailableSites([site], reservations, data.range).length === 1
+    return { site, available }
+  })

@@ -5,6 +5,8 @@ import {
   createRootRoute,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { SiteFooter } from '../components/SiteFooter'
+import { SiteHeader } from '../components/SiteHeader'
 import globalCss from '../styles/global.css?url'
 
 export const Route = createRootRoute({
@@ -34,10 +36,12 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <header className="site-header">
-          <p className="site-name">Pinecrest Hollow</p>
-        </header>
-        <main>{children}</main>
+        <a className="skip-link" href="#main">
+          Skip to main content
+        </a>
+        <SiteHeader />
+        <main id="main">{children}</main>
+        <SiteFooter />
         <Scripts />
       </body>
     </html>

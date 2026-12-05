@@ -15,7 +15,7 @@ import type { Site, SiteType } from './types'
  */
 
 /** Most guests a filter accepts. A sanity cap: no site sleeps this many. */
-export const MAX_GUESTS = 50
+export const MAX_GUESTS = 20
 
 /** The raw filter values as they appear in the URL or a server call. */
 export interface FilterSearchParams {

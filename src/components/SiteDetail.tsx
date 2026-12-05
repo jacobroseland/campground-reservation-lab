@@ -46,6 +46,18 @@ export function SiteDetail({
       <p className={styles.type}>
         {site.type === 'rv' ? 'RV site' : 'Tent site'}
       </p>
+      {/* Tonight's status belongs to the site, so it sits with the name and
+          type at the top, not down by the form where the title can be offscreen.
+          It is static text, not a live region: only the date-specific message
+          by the form is announced when the dates change. */}
+      {tonight && dates.status === 'none' && (
+        <div className={styles.tonight}>
+          <TonightPill status={tonight.statuses[site.id]} />
+          <p className={styles.tonightDate}>
+            {formatCalendarDate(tonight.date)} ({CAMPGROUND_TIME_ZONE_LABEL})
+          </p>
+        </div>
+      )}
 
       {image && (
         <figure className={styles.figure}>
@@ -99,11 +111,6 @@ export function SiteDetail({
             preserved={search}
             onSearch={onSearch}
           />
-          {tonight && dates.status === 'none' && (
-            <div className={styles.tonight}>
-              <TonightPill status={tonight.statuses[site.id]} />
-            </div>
-          )}
           {/* Always rendered so a screen reader announces its text changing. */}
           <p role="status" className={styles.status}>
             {availabilityMessage(dates, available, tonight)}
@@ -136,7 +143,7 @@ function availabilityMessage(
 ): string {
   if (dates.status === 'none') {
     return tonight
-      ? `Showing tonight, ${formatCalendarDate(tonight.date)} (${CAMPGROUND_TIME_ZONE_LABEL}). Choose dates to check your full stay.`
+      ? 'Choose dates to check your full stay.'
       : 'Choose dates to check availability.'
   }
   if (dates.status === 'invalid') return 'Fix the dates to check availability.'

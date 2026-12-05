@@ -185,8 +185,11 @@ export function DateRangeForm({
           </div>
         </fieldset>
         {filters}
+        {/* With filters, the button closes the same panel, beneath them. It is
+            not inside the "Stay dates" fieldset, so it isn't announced as part
+            of the dates. */}
+        {filters && <div className={styles.actions}>{submit}</div>}
       </div>
-      {filters && <div className={styles.actions}>{submit}</div>}
       {preserved &&
         (['type', 'guests', 'hookups'] as const).map((name) =>
           preserved[name] === undefined ? null : (

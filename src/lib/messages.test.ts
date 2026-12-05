@@ -100,7 +100,7 @@ describe('describeFilterProblem', () => {
     ],
     [
       { field: 'guests', code: 'out-of-range' },
-      'Guests must be between 1 and 50.',
+      'Guests must be between 1 and 20.',
     ],
   ])('words %j', (problem, text) => {
     expect(describeFilterProblem(problem)).toBe(text)

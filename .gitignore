@@ -6,6 +6,7 @@ dist/
 .output/
 .vinxi/
 .nitro/
+infra/cdk.out/
 
 # TanStack tooling cache
 .tanstack/

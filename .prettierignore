@@ -4,6 +4,7 @@ src/routeTree.gen.ts
 # Build output
 dist/
 .output/
+infra/cdk.out/
 .tanstack/
 
 # Lockfile is managed by npm

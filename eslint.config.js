@@ -7,7 +7,13 @@ import tseslint from 'typescript-eslint'
 
 export default defineConfig([
   // Generated or build output: ESLint should never look at these.
-  globalIgnores(['src/routeTree.gen.ts', 'dist/', '.output/', '.tanstack/']),
+  globalIgnores([
+    'src/routeTree.gen.ts',
+    'dist/',
+    '.output/',
+    'infra/cdk.out/',
+    '.tanstack/',
+  ]),
 
   // Core JavaScript rules for every file.
   js.configs.recommended,

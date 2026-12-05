@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    // `cdk.json` runs this app with `node bin/app.ts`: Node strips the types
+    // but doesn't check them, so we stay inside what it can run (same two
+    // options as the app's tsconfig).
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
+  "include": ["bin", "lib", "test", "vitest.config.ts"]
+}

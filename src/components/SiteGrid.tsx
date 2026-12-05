@@ -8,23 +8,16 @@ export function SiteGrid({
   sites,
   range,
   filters,
-  showDescriptions,
 }: {
   sites: Site[]
   range?: DateRange
   filters?: SiteFilters
-  showDescriptions?: boolean
 }) {
   return (
     <ul className={styles.list}>
       {sites.map((site) => (
         <li key={site.id}>
-          <SiteCard
-            site={site}
-            range={range}
-            filters={filters}
-            showDescription={showDescriptions}
-          />
+          <SiteCard site={site} range={range} filters={filters} />
         </li>
       ))}
     </ul>

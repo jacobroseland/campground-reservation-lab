@@ -14,16 +14,9 @@ interface SiteCardProps {
   /** The active filters. Like the dates, the card's link carries them, so
       "Back to campsites" can restore the search. */
   filters?: SiteFilters
-  /** Show the short description and a "View details" cue (homepage featured cards). */
-  showDescription?: boolean
 }
 
-export function SiteCard({
-  site,
-  range,
-  filters,
-  showDescription,
-}: SiteCardProps) {
+export function SiteCard({ site, range, filters }: SiteCardProps) {
   const image = getSiteImage(site.slug)
 
   return (
@@ -64,9 +57,7 @@ export function SiteCard({
         <p className={styles.type}>
           {site.type === 'rv' ? 'RV site' : 'Tent site'}
         </p>
-        {showDescription && (
-          <p className={styles.description}>{site.description}</p>
-        )}
+        <p className={styles.description}>{site.description}</p>
         <dl className={styles.details}>
           <div>
             <dt>Sleeps</dt>
@@ -81,21 +72,23 @@ export function SiteCard({
             <dd>{formatPrice(site.nightlyPriceCents)} per night</dd>
           </div>
         </dl>
-        {showDescription && (
-          // Visual cue only: the card's one link (the site name) already says
-          // where it goes, so this is hidden from screen readers.
+        {/* Pinned to the bottom so the subtotal and the cue line up across the
+            cards of a row, whatever the length of the descriptions above. */}
+        <div className={styles.footer}>
+          {range && (
+            <div className={styles.estimate}>
+              <StayEstimate
+                nightlyPriceCents={site.nightlyPriceCents}
+                range={range}
+              />
+            </div>
+          )}
+          {/* Visual cue only: the card's one link (the site name) already says
+              where it goes, so this is hidden from screen readers. */}
           <p className={styles.cue} aria-hidden="true">
             View details <span className={styles.arrow}>&rarr;</span>
           </p>
-        )}
-        {range && (
-          <div className={styles.estimate}>
-            <StayEstimate
-              nightlyPriceCents={site.nightlyPriceCents}
-              range={range}
-            />
-          </div>
-        )}
+        </div>
       </div>
     </article>
   )

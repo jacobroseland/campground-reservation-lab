@@ -7,8 +7,11 @@ look the same: both show the short description and the "View details" cue.
 Keep the homepage's manual featured selection (`FEATURED_SLUGS`) and the
 listing's date-based subtotal and filter behavior.
 
-**Status:** proposal only; shown to the user for review before any code change.
-Scheduled after the CDK design is reviewed.
+**Status:** done. `SiteCard` always shows the description and the cue, and the
+subtotal and cue share one footer pinned to the card bottom. Checked at 375 px
+and desktop widths (listing with and without dates, homepage, a temporary long
+description); descriptions stay unclamped. A clamp remains an option if real
+content makes cards too tall.
 
 **Proposed change**
 

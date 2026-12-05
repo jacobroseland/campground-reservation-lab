@@ -1,9 +1,17 @@
-import { useEffect, useId, useRef, type FormEvent, type RefObject } from 'react'
 import {
-  isRealIsoDate,
-  type DateProblem,
-  type DateSearchParams,
-} from '../lib/dates'
+  useEffect,
+  useId,
+  useRef,
+  type FormEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+import { isRealIsoDate, type DateProblem } from '../lib/dates'
+import {
+  normalizeFilterSearch,
+  type FilterSearchParams,
+  type SiteSearchParams,
+} from '../lib/filters'
 import { describeProblem } from '../lib/messages'
 import styles from './DateRangeForm.module.css'
 
@@ -82,7 +90,18 @@ interface DateRangeFormProps {
   problems: DateProblem[]
   /** Where the no-JavaScript GET submit goes. Defaults to the campsite list. */
   action?: string
-  onSearch: (values: DateSearchParams) => void
+  /**
+   * Filter fields to show with the dates, under one submit button. When given,
+   * a submit also reports the filter values (blank ones as undefined).
+   */
+  filters?: ReactNode
+  /**
+   * Filters this form doesn't show but must not lose. They go out as hidden
+   * fields, so the no-JavaScript submit keeps them. (With JavaScript the page
+   * merges the new dates into the URL, so they are kept there too.)
+   */
+  preserved?: FilterSearchParams
+  onSearch: (values: SiteSearchParams) => void
 }
 
 /**
@@ -99,6 +118,8 @@ export function DateRangeForm({
   checkOut,
   problems,
   action = '/sites',
+  filters,
+  preserved,
   onSearch,
 }: DateRangeFormProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -109,8 +130,28 @@ export function DateRangeForm({
       // Blank fields are left out so the client-side URL stays clean.
       return typeof value === 'string' && value !== '' ? value : undefined
     }
-    onSearch({ checkIn: read('checkIn'), checkOut: read('checkOut') })
+    const dates = { checkIn: read('checkIn'), checkOut: read('checkOut') }
+    if (filters === undefined) return onSearch(dates)
+    // Through the same normalizer as the URL, so a count is written as
+    // `guests=4` (a number) and not as a quoted string.
+    onSearch({
+      ...dates,
+      ...normalizeFilterSearch({
+        type: read('type'),
+        guests: read('guests'),
+        hookups: read('hookups'),
+      }),
+    })
   }
+
+  const submit = (
+    <button
+      type="submit"
+      className={filters ? styles.submitBelow : styles.submit}
+    >
+      Search availability
+    </button>
+  )
 
   return (
     <form
@@ -135,11 +176,22 @@ export function DateRangeForm({
             urlValue={checkOut}
             problem={problems.find((p) => p.field === 'checkOut')}
           />
-          <button type="submit" className={styles.submit}>
-            Search availability
-          </button>
+          {!filters && submit}
         </div>
       </fieldset>
+      {filters}
+      {filters && <div className={styles.actions}>{submit}</div>}
+      {preserved &&
+        (['type', 'guests', 'hookups'] as const).map((name) =>
+          preserved[name] === undefined ? null : (
+            <input
+              key={name}
+              type="hidden"
+              name={name}
+              value={String(preserved[name])}
+            />
+          ),
+        )}
     </form>
   )
 }

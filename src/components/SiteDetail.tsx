@@ -1,9 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import {
-  countNights,
-  type DateSearchParams,
-  type DateSearchState,
-} from '../lib/dates'
+import { countNights, type DateSearchState } from '../lib/dates'
+import type { SiteSearchParams } from '../lib/filters'
 import { formatPrice } from '../lib/format'
 import { plural } from '../lib/messages'
 import { getSiteImage } from '../lib/siteImages'
@@ -16,10 +13,11 @@ interface SiteDetailProps {
   site: Site
   /** Whether the site is free for the searched dates; null when none were searched. */
   available: boolean | null
-  /** The URL's raw values, so the form and the links keep what was typed. */
-  search: DateSearchParams
+  /** The URL's raw values, dates and filters, so the form and the links keep
+      what was typed and "Back to campsites" restores the search. */
+  search: SiteSearchParams
   dates: DateSearchState
-  onSearch: (values: DateSearchParams) => void
+  onSearch: (values: SiteSearchParams) => void
 }
 
 export function SiteDetail({
@@ -90,6 +88,9 @@ export function SiteDetail({
             checkOut={search.checkOut}
             problems={dates.status === 'invalid' ? dates.problems : []}
             action={`/sites/${site.slug}`}
+            // This form only edits dates; the filters ride along unseen so a
+            // no-JavaScript submit doesn't lose them.
+            preserved={search}
             onSearch={onSearch}
           />
           {/* Always rendered so a screen reader announces its text changing. */}

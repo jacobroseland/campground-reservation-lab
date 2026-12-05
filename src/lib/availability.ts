@@ -4,6 +4,12 @@ import {
   type DateProblem,
   type DateSearchParams,
 } from './dates'
+import {
+  evaluateFilters,
+  type FilterProblem,
+  type SiteFilters,
+  type SiteSearchParams,
+} from './filters'
 import type { DateRange, Reservation, Site } from './types'
 
 /**
@@ -28,13 +34,15 @@ export function findAvailableSites(
 /** What the server function's handler receives after validation. */
 export interface AvailabilityInput {
   range?: DateRange
+  /** Present only when at least one filter is set. */
+  filters?: SiteFilters
 }
 
 /** Thrown for input the server must not act on. */
 export class InvalidSearchError extends Error {
-  readonly problems: DateProblem[]
+  readonly problems: (DateProblem | FilterProblem)[]
 
-  constructor(message: string, problems: DateProblem[] = []) {
+  constructor(message: string, problems: (DateProblem | FilterProblem)[] = []) {
     super(message)
     this.name = 'InvalidSearchError'
     this.problems = problems
@@ -48,35 +56,54 @@ export class InvalidSearchError extends Error {
  * runtime it can be anything a client sends.
  */
 export function parseAvailabilityInput(
-  input: DateSearchParams | undefined,
+  input: SiteSearchParams | undefined,
 ): AvailabilityInput {
   if (input === undefined) return {}
   const value: unknown = input
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new InvalidSearchError('Search input must be an object.')
   }
-  const { checkIn, checkOut } = value as Record<string, unknown>
-  for (const [name, field] of [
-    ['checkIn', checkIn],
-    ['checkOut', checkOut],
-  ] as const) {
-    if (field !== undefined && typeof field !== 'string') {
+  const fields = value as Record<string, unknown>
+  for (const name of ['checkIn', 'checkOut', 'type', 'hookups'] as const) {
+    if (fields[name] !== undefined && typeof fields[name] !== 'string') {
       throw new InvalidSearchError(`${name} must be a string.`)
     }
   }
+  // The one field that may also be a number (see FilterSearchParams.guests).
+  if (
+    fields.guests !== undefined &&
+    typeof fields.guests !== 'string' &&
+    typeof fields.guests !== 'number'
+  ) {
+    throw new InvalidSearchError('guests must be a string or a number.')
+  }
+  const text = (name: 'checkIn' | 'checkOut' | 'type' | 'hookups') =>
+    fields[name] as string | undefined
 
-  const state = evaluateDateSearch(
-    checkIn as string | undefined,
-    checkOut as string | undefined,
-  )
-  if (state.status === 'none') return {}
-  if (state.status === 'valid') return { range: state.range }
-  throw new InvalidSearchError(
-    `Invalid date search: ${state.problems
-      .map((problem) => `${problem.field} ${problem.code}`)
-      .join(', ')}.`,
-    state.problems,
-  )
+  const dates = evaluateDateSearch(text('checkIn'), text('checkOut'))
+  const filters = evaluateFilters({
+    type: text('type'),
+    guests: fields.guests as string | number | undefined,
+    hookups: text('hookups'),
+  })
+
+  const problems = [
+    ...(dates.status === 'invalid' ? dates.problems : []),
+    ...(filters.status === 'invalid' ? filters.problems : []),
+  ]
+  if (problems.length > 0) {
+    throw new InvalidSearchError(
+      `Invalid search: ${problems
+        .map((problem) => `${problem.field} ${problem.code}`)
+        .join(', ')}.`,
+      problems,
+    )
+  }
+
+  return {
+    ...(dates.status === 'valid' ? { range: dates.range } : {}),
+    ...(filters.status === 'valid' ? { filters: filters.filters } : {}),
+  }
 }
 
 /** The site with this exact slug, or undefined. Slugs are matched exactly: no case folding. */
@@ -108,5 +135,5 @@ export function parseSiteLookupInput(
   if (typeof slug !== 'string') {
     throw new InvalidSearchError('slug must be a string.')
   }
-  return { slug, ...parseAvailabilityInput(dates as DateSearchParams) }
+  return { slug, ...parseAvailabilityInput(dates as SiteSearchParams) }
 }

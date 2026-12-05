@@ -5,11 +5,14 @@ import {
   parseAvailabilityInput,
   parseSiteLookupInput,
 } from '../lib/availability'
+import { filterSites } from '../lib/filters'
 import type { Site } from '../lib/types'
 import { reservations, sites } from './mockDb.server'
 
 /**
- * Sites available for the given dates, or every site when no dates are given.
+ * Sites available for the given dates and matching the given filters. With
+ * neither, every site. Filters and availability are both "must pass", so the
+ * order they are applied in doesn't change the result.
  *
  * - Called on the server (during SSR) this is a plain function call. Called in
  *   the browser, Start turns it into an HTTP request to a generated endpoint.
@@ -21,7 +24,10 @@ import { reservations, sites } from './mockDb.server'
 export const searchSites = createServerFn({ method: 'GET' })
   .validator(parseAvailabilityInput)
   .handler(async ({ data }) =>
-    findAvailableSites(sites, reservations, data.range),
+    filterSites(
+      findAvailableSites(sites, reservations, data.range),
+      data.filters ?? {},
+    ),
   )
 
 export interface SiteLookupResult {

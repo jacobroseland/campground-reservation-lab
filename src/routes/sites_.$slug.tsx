@@ -5,13 +5,17 @@ import {
   type ErrorComponentProps,
 } from '@tanstack/react-router'
 import { SiteDetail } from '../components/SiteDetail'
-import { evaluateDateSearch, normalizeDateSearch } from '../lib/dates'
+import { evaluateDateSearch } from '../lib/dates'
+import { normalizeSiteSearch } from '../lib/filters'
 import { getSite, type SiteLookupResult } from '../server/sites.functions'
 
 // `sites_` (trailing underscore) makes this /sites/$slug without nesting it
 // inside the campsite list route, which has no <Outlet /> to render a child.
 export const Route = createFileRoute('/sites_/$slug')({
-  validateSearch: normalizeDateSearch,
+  // Filters are accepted (and kept in the URL) so "Back to campsites" can
+  // restore them, but the loader depends on the dates only: a site's own data
+  // doesn't change with the filters.
+  validateSearch: normalizeSiteSearch,
   loaderDeps: ({ search }) => ({
     checkIn: search.checkIn,
     checkOut: search.checkOut,
@@ -44,9 +48,9 @@ export const Route = createFileRoute('/sites_/$slug')({
 
 function SiteDetailPage() {
   const { site, available } = Route.useLoaderData()
-  const { checkIn, checkOut } = Route.useSearch()
+  const search = Route.useSearch()
   const navigate = Route.useNavigate()
-  const state = evaluateDateSearch(checkIn, checkOut)
+  const state = evaluateDateSearch(search.checkIn, search.checkOut)
 
   return (
     <div className="container">
@@ -54,22 +58,24 @@ function SiteDetailPage() {
         // `site` is never null here: the loader throws notFound() first.
         site={site!}
         available={available}
-        search={{ checkIn, checkOut }}
+        search={search}
         dates={state}
-        onSearch={(search) => navigate({ search })}
+        onSearch={(dates) =>
+          navigate({ search: (prev) => ({ ...prev, ...dates }) })
+        }
       />
     </div>
   )
 }
 
 function SiteNotFound() {
-  const { checkIn, checkOut } = Route.useSearch()
+  const search = Route.useSearch()
   return (
     <div className="container">
       <h1>Campsite not found</h1>
       <p>We couldn&rsquo;t find a campsite at this address.</p>
       <p>
-        <Link to="/sites" search={{ checkIn, checkOut }}>
+        <Link to="/sites" search={search}>
           Browse all campsites
         </Link>
       </p>

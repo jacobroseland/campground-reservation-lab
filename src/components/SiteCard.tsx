@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { filtersToSearch, type SiteFilters } from '../lib/filters'
 import { formatPrice } from '../lib/format'
 import { getSiteImage } from '../lib/siteImages'
 import type { DateRange, Site } from '../lib/types'
@@ -10,11 +11,19 @@ interface SiteCardProps {
   /** The searched stay. When present, the card shows an estimated subtotal
       and its link carries the dates to the detail page. */
   range?: DateRange
+  /** The active filters. Like the dates, the card's link carries them, so
+      "Back to campsites" can restore the search. */
+  filters?: SiteFilters
   /** Show the short description and a "View details" cue (homepage featured cards). */
   showDescription?: boolean
 }
 
-export function SiteCard({ site, range, showDescription }: SiteCardProps) {
+export function SiteCard({
+  site,
+  range,
+  filters,
+  showDescription,
+}: SiteCardProps) {
   const image = getSiteImage(site.slug)
 
   return (
@@ -42,7 +51,11 @@ export function SiteCard({ site, range, showDescription }: SiteCardProps) {
           <Link
             to="/sites/$slug"
             params={{ slug: site.slug }}
-            search={{ checkIn: range?.checkIn, checkOut: range?.checkOut }}
+            search={{
+              checkIn: range?.checkIn,
+              checkOut: range?.checkOut,
+              ...(filters ? filtersToSearch(filters) : {}),
+            }}
             className={styles.link}
           >
             {site.name}

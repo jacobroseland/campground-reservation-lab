@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { evaluateDateSearch, type DateProblem } from './dates'
+import { evaluateFilters } from './filters'
 import { formatPrice } from './format'
-import { describeProblem, plural, summarizeSearch } from './messages'
+import type { FilterProblem } from './filters'
+import {
+  describeFilterProblem,
+  describeFilters,
+  describeProblem,
+  plural,
+  summarizeSearch,
+} from './messages'
 
 describe('describeProblem', () => {
   it.each<[DateProblem, string]>([
@@ -76,5 +84,83 @@ describe('formatPrice', () => {
     [123456, '$1,234.56'],
   ])('%i cents -> %s', (cents, text) => {
     expect(formatPrice(cents)).toBe(text)
+  })
+})
+
+describe('describeFilterProblem', () => {
+  it.each<[FilterProblem, string]>([
+    [{ field: 'type', code: 'malformed' }, 'Site type must be tent or RV.'],
+    [
+      { field: 'hookups', code: 'malformed' },
+      'Hookups can only be set to yes.',
+    ],
+    [
+      { field: 'guests', code: 'malformed' },
+      'Guests must be a whole number, like 4.',
+    ],
+    [
+      { field: 'guests', code: 'out-of-range' },
+      'Guests must be between 1 and 50.',
+    ],
+  ])('words %j', (problem, text) => {
+    expect(describeFilterProblem(problem)).toBe(text)
+  })
+})
+
+describe('describeFilters', () => {
+  it.each<[Parameters<typeof describeFilters>[0], string]>([
+    [{}, ''],
+    [{ type: 'tent' }, 'Tent sites'],
+    [{ type: 'rv' }, 'RV sites'],
+    [{ minGuests: 4 }, 'Sites, sleeping 4 or more'],
+    [{ hookups: true }, 'Sites, with hookups'],
+    [{ type: 'tent', hookups: true }, 'Tent sites, with hookups'],
+    [
+      { type: 'rv', minGuests: 6, hookups: true },
+      'RV sites, sleeping 6 or more, with hookups',
+    ],
+  ])('describes %j as %j', (filters, text) => {
+    expect(describeFilters(filters)).toBe(text)
+  })
+})
+
+describe('summarizeSearch with filters', () => {
+  const none = evaluateDateSearch(undefined, undefined)
+  const dates = evaluateDateSearch('2027-07-10', '2027-07-14')
+  const rv = evaluateFilters({ type: 'rv', hookups: 'yes' })
+  const bad = evaluateFilters({ type: 'boat' })
+
+  it('is unchanged when there are no filters', () => {
+    expect(summarizeSearch(none, 3)).toBe('3 sites.')
+    expect(summarizeSearch(none, 3, evaluateFilters({}))).toBe('3 sites.')
+  })
+
+  it('names the filters, with and without dates', () => {
+    expect(summarizeSearch(none, 2, rv)).toBe(
+      '2 sites. Filters: RV sites, with hookups.',
+    )
+    expect(summarizeSearch(dates, 1, rv)).toBe(
+      '1 site available from 2027-07-10 to 2027-07-14 (4 nights). Filters: RV sites, with hookups.',
+    )
+  })
+
+  it('says when nothing matches', () => {
+    expect(summarizeSearch(none, 0, rv)).toBe(
+      'No sites match. Filters: RV sites, with hookups.',
+    )
+    expect(summarizeSearch(dates, 0, rv)).toBe(
+      'No sites available from 2027-07-10 to 2027-07-14 (4 nights). Filters: RV sites, with hookups.',
+    )
+  })
+
+  it('asks for a fix when dates, filters or both are invalid', () => {
+    const badDates = evaluateDateSearch('banana', '')
+    expect(summarizeSearch(none, 0, bad)).toBe('Fix the filters to search.')
+    expect(summarizeSearch(badDates, 0)).toBe(
+      'Fix the dates to search availability.',
+    )
+    expect(summarizeSearch(badDates, 0, bad)).toBe(
+      'Fix the dates and filters to search.',
+    )
   })
 })

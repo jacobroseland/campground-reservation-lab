@@ -1,20 +1,32 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { DateRangeForm } from '../components/DateRangeForm'
+import { FilterFields } from '../components/FilterFields'
 import { SearchResults } from '../components/SearchResults'
-import { evaluateDateSearch, normalizeDateSearch } from '../lib/dates'
+import { evaluateDateSearch, type DateSearchState } from '../lib/dates'
+import {
+  evaluateFilters,
+  filtersToSearch,
+  hasFilterParams,
+  normalizeSiteSearch,
+  type FilterState,
+} from '../lib/filters'
 import { summarizeSearch } from '../lib/messages'
 import type { Site } from '../lib/types'
+import styles from './sites.module.css'
 import { searchSites } from '../server/sites.functions'
 
 export const Route = createFileRoute('/sites')({
   // 1. URL -> typed values. Never throws, so a bad URL can't cause an error page.
-  validateSearch: normalizeDateSearch,
+  validateSearch: normalizeSiteSearch,
 
   // 2. Search params are deliberately not passed to loaders. Name the values
   //    the loader depends on; when they change, the loader runs again.
   loaderDeps: ({ search }) => ({
     checkIn: search.checkIn,
     checkOut: search.checkOut,
+    type: search.type,
+    guests: search.guests,
+    hookups: search.hookups,
   }),
 
   // 3. Runs before the page renders: on the server for the first request (so
@@ -22,8 +34,14 @@ export const Route = createFileRoute('/sites')({
   //    An invalid search never reaches the server function.
   loader: async ({ deps }): Promise<Site[]> => {
     const state = evaluateDateSearch(deps.checkIn, deps.checkOut)
-    if (state.status === 'invalid') return []
-    return searchSites({ data: state.status === 'valid' ? state.range : {} })
+    const filters = evaluateFilters(deps)
+    if (state.status === 'invalid' || filters.status === 'invalid') return []
+    return searchSites({
+      data: {
+        ...(state.status === 'valid' ? state.range : {}),
+        ...(filters.status === 'valid' ? filtersToSearch(filters.filters) : {}),
+      },
+    })
   },
 
   head: () => ({ meta: [{ title: 'Campsites | Pinecrest Hollow' }] }),
@@ -31,10 +49,14 @@ export const Route = createFileRoute('/sites')({
 })
 
 function SitesPage() {
-  const { checkIn, checkOut } = Route.useSearch()
+  const search = Route.useSearch()
+  const { checkIn, checkOut, type, guests, hookups } = search
   const sites = Route.useLoaderData()
   const navigate = Route.useNavigate()
   const state = evaluateDateSearch(checkIn, checkOut)
+  const filters = evaluateFilters(search)
+  const hasDates = checkIn !== undefined || checkOut !== undefined
+  const hasFilters = hasFilterParams(search)
 
   return (
     <div className="container">
@@ -43,25 +65,61 @@ function SitesPage() {
         checkIn={checkIn}
         checkOut={checkOut}
         problems={state.status === 'invalid' ? state.problems : []}
-        onSearch={(search) => navigate({ search })}
+        filters={
+          <FilterFields
+            type={type}
+            guests={guests}
+            hookups={hookups}
+            problems={filters.status === 'invalid' ? filters.problems : []}
+          />
+        }
+        // Filters are part of this form, so a submit replaces the whole search.
+        onSearch={(values) => navigate({ search: values })}
       />
-      {(checkIn !== undefined || checkOut !== undefined) && (
-        <p>
+      {(hasDates || hasFilters) && (
+        <p className={styles.clear}>
           {/* Only "active" on an exact match including the search; otherwise the
               router adds aria-current="page", which misdescribes this action. */}
-          <Link
-            to="/sites"
-            activeOptions={{ exact: true, includeSearch: true }}
-          >
-            Clear dates
-          </Link>
+          {hasDates && (
+            <Link
+              to="/sites"
+              search={{ type, guests, hookups }}
+              activeOptions={{ exact: true, includeSearch: true }}
+            >
+              Clear dates
+            </Link>
+          )}
+          {hasFilters && (
+            <Link
+              to="/sites"
+              search={{ checkIn, checkOut }}
+              activeOptions={{ exact: true, includeSearch: true }}
+            >
+              Clear filters
+            </Link>
+          )}
         </p>
       )}
       <SearchResults
-        status={summarizeSearch(state, sites.length)}
+        status={summarizeSearch(state, sites.length, filters)}
         sites={sites}
         range={state.status === 'valid' ? state.range : undefined}
+        filters={filters.status === 'valid' ? filters.filters : undefined}
+        emptyHint={emptyHint(state, filters)}
       />
     </div>
   )
+}
+
+/** What to try when a valid search found nothing; nothing to say if it was invalid. */
+function emptyHint(dates: DateSearchState, filters: FilterState): string {
+  if (dates.status === 'invalid' || filters.status === 'invalid') return ''
+  const withDates = dates.status === 'valid'
+  const withFilters = filters.status === 'valid'
+  if (withDates && withFilters) {
+    return 'Try different dates or clear some filters.'
+  }
+  if (withFilters) return 'Try clearing some filters.'
+  if (withDates) return 'Try different dates.'
+  return ''
 }

@@ -84,7 +84,7 @@ export function evaluateDateSearch(
   return { status: 'valid', range: { checkIn: inValue, checkOut: outValue } }
 }
 
-function normalizeParam(value: unknown): string | undefined {
+export function normalizeParam(value: unknown): string | undefined {
   if (value === undefined || value === null) return undefined
   // The router's parser can turn '?checkIn=2027' into a number, or a value
   // into an array or object. Making it a string lets the date check report it

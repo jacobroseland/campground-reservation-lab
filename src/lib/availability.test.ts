@@ -147,6 +147,61 @@ describe('parseAvailabilityInput', () => {
   })
 })
 
+describe('parseAvailabilityInput with filters', () => {
+  it('returns validated filters, alone or with dates', () => {
+    expect(parseAvailabilityInput({ type: 'rv', guests: '4' })).toEqual({
+      filters: { type: 'rv', minGuests: 4 },
+    })
+    expect(
+      parseAvailabilityInput({
+        checkIn: '2027-07-10',
+        checkOut: '2027-07-14',
+        hookups: 'yes',
+      }),
+    ).toEqual({
+      range: { checkIn: '2027-07-10', checkOut: '2027-07-14' },
+      filters: { hookups: true },
+    })
+  })
+
+  it('accepts the guest count as a number or as text', () => {
+    expect(parseAvailabilityInput({ guests: 4 })).toEqual({
+      filters: { minGuests: 4 },
+    })
+  })
+
+  it('treats blank filters as unset', () => {
+    expect(parseAvailabilityInput({ type: '', guests: '' })).toEqual({})
+  })
+
+  it.each([
+    ['an unknown type', { type: 'boat' }],
+    ['a non-numeric guest count', { guests: 'abc' }],
+    ['zero guests', { guests: '0' }],
+    ['hookups other than yes', { hookups: 'no' }],
+    ['a boolean guest count', { guests: true }],
+    ['an object type', { type: { a: 1 } }],
+    ['a fractional guest count', { guests: 4.5 }],
+  ])('throws for %s', (_label, input) => {
+    expect(() => parseAvailabilityInput(input as never)).toThrow(
+      InvalidSearchError,
+    )
+  })
+
+  it('reports date and filter problems together', () => {
+    try {
+      parseAvailabilityInput({ checkIn: 'banana', checkOut: '', type: 'boat' })
+      expect.unreachable('should have thrown')
+    } catch (error) {
+      expect((error as InvalidSearchError).problems).toEqual([
+        { field: 'checkIn', code: 'malformed' },
+        { field: 'checkOut', code: 'missing' },
+        { field: 'type', code: 'malformed' },
+      ])
+    }
+  })
+})
+
 describe('findSiteBySlug', () => {
   it('finds a site by its exact slug', () => {
     expect(findSiteBySlug(sites, 'site-b')?.id).toBe('b')

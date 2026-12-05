@@ -5,15 +5,17 @@ import {
 } from '../lib/availability'
 import { todayAtCampground } from '../lib/campground'
 import {
+  runMapSearch,
   runSearch,
   runSiteLookup,
+  type MapSearchResult,
   type SearchResult,
   type SiteLookupResult,
 } from '../lib/siteSearch'
 import { reservations, sites } from './mockDb.server'
 import { rollingReservations } from './rollingReservations.server'
 
-export type { SearchResult, SiteLookupResult }
+export type { MapSearchResult, SearchResult, SiteLookupResult }
 
 /**
  * The reservations as of today at the campground: the fixed mock ones plus
@@ -57,4 +59,15 @@ export const getSite = createServerFn({ method: 'GET' })
   .handler(async ({ data }): Promise<SiteLookupResult> => {
     const { today, reservations: all } = currentReservations(new Date())
     return runSiteLookup(sites, all, data, today)
+  })
+
+/**
+ * Every site with its map status for the given dates and filters (see
+ * `runMapSearch`). Same validator and same "today" as `searchSites`.
+ */
+export const searchMap = createServerFn({ method: 'GET' })
+  .validator(parseAvailabilityInput)
+  .handler(async ({ data }): Promise<MapSearchResult> => {
+    const { today, reservations: all } = currentReservations(new Date())
+    return runMapSearch(sites, all, data, today)
   })

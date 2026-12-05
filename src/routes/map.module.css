@@ -1,0 +1,19 @@
+.back {
+  margin: 0 0 var(--space-3);
+}
+
+.back a {
+  display: inline-block;
+  padding: 0.5rem 0;
+}
+
+.status {
+  margin: var(--space-3) 0 var(--space-1);
+  font-weight: 600;
+}
+
+.note {
+  margin: 0 0 var(--space-3);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}

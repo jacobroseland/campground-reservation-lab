@@ -11,6 +11,7 @@ import {
   type FilterState,
 } from '../lib/filters'
 import { summarizeSearch } from '../lib/messages'
+import { searchForLinks, validPartsOf } from '../lib/searchLinks'
 import styles from './sites.module.css'
 import { searchSites, type SearchResult } from '../server/sites.functions'
 
@@ -101,6 +102,12 @@ function SitesPage() {
           )}
         </p>
       )}
+      <p className={styles.viewMap}>
+        {/* The map with this exact search: valid dates and filters only. */}
+        <Link to="/map" search={searchForLinks(validPartsOf(search))}>
+          View map<span aria-hidden="true"> &rarr;</span>
+        </Link>
+      </p>
       <SearchResults
         status={summarizeSearch(state, sites.length, filters)}
         sites={sites}

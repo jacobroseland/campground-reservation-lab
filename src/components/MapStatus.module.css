@@ -1,0 +1,46 @@
+.list {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border: 1px solid;
+  border-radius: 0.5rem;
+}
+
+/* Text colours on their backgrounds are at least 7:1. Three tones, three
+   different icons, and always the words. */
+.available {
+  color: #1d4a2c;
+  background: #e4f1e7;
+  border-color: #6f9c7b;
+}
+
+.booked {
+  color: #6a2f0f;
+  background: #f6e7da;
+  border-color: #b98a69;
+}
+
+.filters {
+  color: #1f3550;
+  background: #e6edf5;
+  border-color: #7f98b4;
+  border-style: dashed;
+}
+
+.icon {
+  flex: none;
+  width: 1rem;
+  height: 1.4em;
+}

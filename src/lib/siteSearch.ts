@@ -1,6 +1,6 @@
 import { findAvailableSites, type AvailabilityInput } from './availability'
 import { findSiteBySlug } from './availability'
-import { filterSites } from './filters'
+import { filterSites, unmetFilters, type UnmetFilter } from './filters'
 import { tonightStatus, type TonightInfo } from './tonight'
 import type { Reservation, Site } from './types'
 
@@ -68,5 +68,56 @@ export function runSiteLookup(
     available:
       findAvailableSites([site], reservations, input.range).length === 1,
     tonight: null,
+  }
+}
+
+/**
+ * Why a site is dimmed on the map. The two reasons are kept apart on purpose:
+ * a site can fail the visitor's filters, be booked for their dates, or both,
+ * and the visitor needs to know which to change.
+ */
+export interface SiteMapStatus {
+  /** Filters the site does not satisfy. Empty when it matches (or no filters). */
+  unmet: UnmetFilter[]
+  /** True only when dates were searched and a reservation overlaps them. */
+  bookedForDates: boolean
+}
+
+export interface MapSearchResult {
+  /** Every site, matching or not: the map always shows the whole campground. */
+  sites: Site[]
+  /** Keyed by site id. */
+  statuses: Record<string, SiteMapStatus>
+  /** Present only when no dates were searched; covers every site. */
+  tonight?: TonightInfo
+}
+
+/**
+ * Like `runSearch`, but nothing is removed: each site says whether it fails
+ * the filters and whether it is booked for the dates. Uses the same filter and
+ * overlap functions as the list, so the map and the list cannot disagree.
+ */
+export function runMapSearch(
+  sites: readonly Site[],
+  reservations: readonly Reservation[],
+  input: AvailabilityInput,
+  today: string,
+): MapSearchResult {
+  const free = new Set(
+    findAvailableSites(sites, reservations, input.range).map((site) => site.id),
+  )
+  const statuses: Record<string, SiteMapStatus> = {}
+  for (const site of sites) {
+    statuses[site.id] = {
+      unmet: unmetFilters(site, input.filters ?? {}),
+      bookedForDates: input.range !== undefined && !free.has(site.id),
+    }
+  }
+  return {
+    sites: [...sites],
+    statuses,
+    ...(input.range
+      ? {}
+      : { tonight: tonightStatus(sites, reservations, today) }),
   }
 }

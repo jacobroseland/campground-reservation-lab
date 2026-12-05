@@ -1,0 +1,150 @@
+.popup {
+  z-index: 30;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 24px rgba(20, 35, 25, 0.35);
+}
+
+.popup:focus-visible {
+  outline: var(--focus-ring);
+}
+
+/* Wide screens: placed by script beside the marker, in viewport pixels. */
+.floating {
+  position: fixed;
+  width: 16rem;
+  max-width: calc(100vw - 1rem);
+}
+
+/* An invisible bridge as wide as the gap to the marker, so the pointer is
+   always over the marker, the bridge or the popup while it travels across. */
+.floating::before {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+
+.floating[data-docked]::before {
+  content: none;
+}
+
+/* Fallback: a compact card docked at the bottom, only while a campsite is
+   selected. Used on small phones, and whenever a floating popup would not fit
+   beside its marker. Nothing is reserved for it when it isn't there. */
+.docked,
+.floating[data-docked] {
+  position: fixed;
+  right: var(--space-2);
+  bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  left: var(--space-2);
+  top: auto;
+  width: auto;
+  max-width: 28rem;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+
+.facts {
+  margin: 0.125rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.price {
+  margin: 0.125rem 0 0;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: #fff;
+  font:
+    700 0.875rem/1 system-ui,
+    sans-serif;
+}
+
+.tent {
+  background: #a3481b;
+  border-radius: 50%;
+}
+
+.rv {
+  background: #1c4f7a;
+  border-radius: 0.375rem;
+}
+
+/* A 44px target. */
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.5rem -0.5rem 0 0;
+  padding: 0;
+  color: var(--color-accent);
+  background: none;
+  border: 0;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-surface-alt);
+}
+
+.closeIcon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.details {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  font-weight: 600;
+  color: var(--color-accent-contrast);
+  text-decoration: none;
+  background: var(--color-accent);
+  border-radius: 0.375rem;
+}
+
+.details:hover {
+  background: var(--color-accent-dark);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

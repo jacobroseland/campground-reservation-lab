@@ -28,6 +28,11 @@ export function SiteHeader() {
                 Activities
               </a>
             </li>
+            <li>
+              <Link to="/map" className={styles.link}>
+                Map
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>

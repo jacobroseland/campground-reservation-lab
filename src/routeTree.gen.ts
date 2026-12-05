@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MapRouteImport } from './routes/map'
 import { Route as SitesRouteImport } from './routes/sites'
 import { Route as SitesSlugRouteImport } from './routes/sites_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitesRoute = SitesRouteImport.update({
@@ -31,30 +37,34 @@ const SitesSlugRoute = SitesSlugRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/map': typeof MapRoute
   '/sites': typeof SitesRoute
   '/sites/$slug': typeof SitesSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/map': typeof MapRoute
   '/sites': typeof SitesRoute
   '/sites/$slug': typeof SitesSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/map': typeof MapRoute
   '/sites': typeof SitesRoute
   '/sites_/$slug': typeof SitesSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/sites' | '/sites/$slug'
+  fullPaths: '/' | '/map' | '/sites' | '/sites/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/sites' | '/sites/$slug'
-  id: '__root__' | '/' | '/sites' | '/sites_/$slug'
+  to: '/' | '/map' | '/sites' | '/sites/$slug'
+  id: '__root__' | '/' | '/map' | '/sites' | '/sites_/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MapRoute: typeof MapRoute
   SitesRoute: typeof SitesRoute
   SitesSlugRoute: typeof SitesSlugRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sites': {
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MapRoute: MapRoute,
   SitesRoute: SitesRoute,
   SitesSlugRoute: SitesSlugRoute,
 }

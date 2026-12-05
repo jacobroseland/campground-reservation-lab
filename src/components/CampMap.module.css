@@ -1,0 +1,276 @@
+.skip {
+  margin: 0 0 var(--space-2);
+  font-size: 0.875rem;
+}
+
+.mapColumn {
+  min-width: 0;
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  background: var(--color-surface-alt);
+  border-radius: 0.5rem;
+}
+
+.hintIcon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: #d9d5c7;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+/* The map never gets narrower than 720px. On a phone this region scrolls
+   sideways instead, so markers and clearings stay big enough to use. */
+.scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.scroller:focus-visible {
+  outline-offset: -3px;
+}
+
+.canvas {
+  position: relative;
+  width: max(100%, 720px);
+  aspect-ratio: 3 / 2;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Markers: a 44px target around a 26px marker ------------------------ */
+.hit {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.hit:focus-visible {
+  outline: none;
+}
+
+.marker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: #fff;
+  font:
+    700 13px/1 system-ui,
+    sans-serif;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.tent {
+  background: #a3481b;
+  border-radius: 50%;
+}
+
+.rv {
+  background: #1c4f7a;
+  border-radius: 6px;
+}
+
+.hit:hover .marker {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.hit:focus-visible .marker {
+  box-shadow: 0 0 0 5px #fff;
+  outline: 3px solid #1a5fb4;
+  outline-offset: 3px;
+}
+
+.hit[data-selected] .marker {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px #1f2a24;
+}
+
+/* Not a match: light fill and dark number (not just faded), and a different
+   border for each reason. The badge and the list say it in words. */
+.hit[data-state='filtered'] .marker,
+.hit[data-state='booked'] .marker,
+.hit[data-state='both'] .marker {
+  color: #1f2a24;
+  background: #f6f4ee;
+}
+
+.hit[data-state='filtered'] .marker.tent,
+.hit[data-state='both'] .marker.tent {
+  border: 2px dashed #a3481b;
+}
+
+.hit[data-state='filtered'] .marker.rv,
+.hit[data-state='both'] .marker.rv {
+  border: 2px dashed #1c4f7a;
+}
+
+.hit[data-state='booked'] .marker.tent {
+  border: 3px solid #a3481b;
+}
+
+.hit[data-state='booked'] .marker.rv {
+  border: 3px solid #1c4f7a;
+}
+
+/* Sits on the side of the marker facing away from its tent or RV. */
+.badge {
+  position: absolute;
+  display: flex;
+  gap: 1px;
+  padding: 1px;
+  color: #1f2a24;
+  background: #fff;
+  border: 1px solid #1f2a24;
+  border-radius: 999px;
+  line-height: 0;
+}
+
+.badgeIcon {
+  width: 11px;
+  height: 11px;
+}
+
+.bottom {
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -3px);
+}
+
+.top {
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, 3px);
+}
+
+.left {
+  right: 100%;
+  top: 50%;
+  transform: translate(3px, -50%);
+}
+
+.right {
+  left: 100%;
+  top: 50%;
+  transform: translate(-3px, -50%);
+}
+
+/* --- Panning cues ------------------------------------------------------- */
+.fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.5rem;
+  pointer-events: none;
+}
+
+.fadeStart {
+  left: 0;
+  background: linear-gradient(to right, rgba(20, 35, 25, 0.55), transparent);
+}
+
+.fadeEnd {
+  right: 0;
+  background: linear-gradient(to left, rgba(20, 35, 25, 0.55), transparent);
+}
+
+/* Bottom corners: no marker is ever near them, however far the map is
+   panned, so these never cover a marker's touch target. */
+.pan {
+  position: absolute;
+  bottom: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--color-accent);
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.pan[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.panStart {
+  left: var(--space-2);
+}
+
+.panEnd {
+  right: var(--space-2);
+}
+
+.panIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.key {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.keyIcon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.note {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}

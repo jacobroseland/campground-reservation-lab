@@ -155,20 +155,34 @@ export function filtersToSearch(filters: SiteFilters): FilterSearchParams {
   }
 }
 
+/** The filters a site can fail. Named after the filter fields. */
+export type UnmetFilter = 'type' | 'guests' | 'hookups'
+
 /**
- * Sites that pass every filter, in their original order. Each filter looks at
- * its own field only: choosing a type says nothing about hookups, so a
- * hypothetical tent site with hookups matches "tent" and "hookups" alike.
+ * Which of the given filters a site does not satisfy, in a fixed order. Empty
+ * means the site matches. Each filter looks at its own field only: choosing a
+ * type says nothing about hookups, so a hypothetical tent site with hookups
+ * matches "tent" and "hookups" alike.
  */
+export function unmetFilters(site: Site, filters: SiteFilters): UnmetFilter[] {
+  const unmet: UnmetFilter[] = []
+  if (filters.type !== undefined && site.type !== filters.type) {
+    unmet.push('type')
+  }
+  if (
+    filters.minGuests !== undefined &&
+    site.maxOccupancy < filters.minGuests
+  ) {
+    unmet.push('guests')
+  }
+  if (filters.hookups === true && !site.hasHookups) unmet.push('hookups')
+  return unmet
+}
+
+/** Sites that pass every filter, in their original order. */
 export function filterSites(
   sites: readonly Site[],
   filters: SiteFilters,
 ): Site[] {
-  return sites.filter(
-    (site) =>
-      (filters.type === undefined || site.type === filters.type) &&
-      (filters.minGuests === undefined ||
-        site.maxOccupancy >= filters.minGuests) &&
-      (filters.hookups !== true || site.hasHookups),
-  )
+  return sites.filter((site) => unmetFilters(site, filters).length === 0)
 }

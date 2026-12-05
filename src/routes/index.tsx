@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ActivityHighlights } from '../components/ActivityHighlights'
+import { ExploreMap } from '../components/ExploreMap'
 import { FeaturedSites } from '../components/FeaturedSites'
 import { HomeHero } from '../components/HomeHero'
 import { PlanYourStay } from '../components/PlanYourStay'
@@ -33,6 +34,7 @@ function Home() {
       <HomeHero />
       <ActivityHighlights />
       <FeaturedSites sites={featured} tonight={tonight} />
+      <ExploreMap />
       <PlanYourStay />
     </>
   )

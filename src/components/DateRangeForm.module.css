@@ -106,6 +106,20 @@
   border: 0;
 }
 
+/* Filter row: the type group is given a little more room than the guests and
+   hookups fields, enough for Any, Tent and RV on one line at about 740px. When
+   the row is narrower the fields wrap to the next line (and on a phone they
+   stack), so nothing is squeezed. */
+.typeGroup {
+  flex: 1.3 1 13.75rem;
+  min-width: 13.75rem;
+}
+
+.compact {
+  flex: 1 1 11rem;
+  min-width: 11rem;
+}
+
 .group > .label {
   padding: 0;
   margin-bottom: 0.25rem;
@@ -117,17 +131,23 @@
   gap: 0.25rem 1.25rem;
 }
 
+/* The whole row is the click target (a 44px-tall label). The box lines up with
+   the label's first line, so a label that wraps still reads naturally: the
+   box doesn't float between the lines. */
 .choice {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   min-height: 2.75rem;
+  padding: 0.625rem 0;
+  line-height: 1.5rem;
 }
 
 .choice input {
+  flex: none;
   width: 1.25rem;
   height: 1.25rem;
-  margin: 0;
+  margin: 0.125rem 0 0;
   accent-color: var(--color-accent);
 }
 
@@ -207,6 +227,10 @@
   margin-bottom: 0.25rem;
 }
 
+/* The controls are indented to where the word "Filters" starts (just past its
+   arrow), so they read as the contents of the expanded section. The same
+   indent at every width; the fields still wrap and share the rest of the row. */
 .disclosure > .fields {
   padding-bottom: 1rem;
+  padding-left: 1rem;
 }

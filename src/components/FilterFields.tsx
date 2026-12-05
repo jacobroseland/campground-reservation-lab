@@ -101,7 +101,7 @@ export function FilterFields({
       <div className={styles.fields}>
         <fieldset
           ref={typeGroup}
-          className={styles.group}
+          className={`${styles.group} ${styles.typeGroup}`}
           aria-describedby={typeProblem ? typeErrorId : undefined}
         >
           <legend className={styles.label}>Site type</legend>
@@ -121,7 +121,7 @@ export function FilterFields({
           {typeProblem && <ErrorText id={typeErrorId} problem={typeProblem} />}
         </fieldset>
 
-        <div className={styles.field}>
+        <div className={`${styles.field} ${styles.compact}`}>
           <label htmlFor={`${id}-guests`} className={styles.label}>
             Guests
           </label>
@@ -148,7 +148,10 @@ export function FilterFields({
           )}
         </div>
 
-        <div className={styles.field}>
+        {/* Same shape as the other two: a heading row, then the control row,
+            so the checkbox lines up with their controls at every width. */}
+        <fieldset className={`${styles.group} ${styles.compact}`}>
+          <legend className={styles.label}>Hookups</legend>
           <label className={styles.choice}>
             <input
               ref={hookupsInput}
@@ -164,7 +167,7 @@ export function FilterFields({
           {hookupsProblem && (
             <ErrorText id={hookupsErrorId} problem={hookupsProblem} />
           )}
-        </div>
+        </fieldset>
       </div>
     </details>
   )

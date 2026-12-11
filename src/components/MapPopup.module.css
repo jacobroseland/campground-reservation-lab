@@ -21,10 +21,14 @@
 }
 
 /* An invisible bridge as wide as the gap to the marker, so the pointer is
-   always over the marker, the bridge or the popup while it travels across. */
+   always over the marker, the bridge or the popup while it travels across.
+   z-index -1 keeps it behind the popup's own content (a positioned element
+   would otherwise paint over the link and swallow its clicks); the popup is
+   its own stacking context, so it still sits above the page. */
 .floating::before {
   position: absolute;
   inset: -8px;
+  z-index: -1;
   content: '';
 }
 

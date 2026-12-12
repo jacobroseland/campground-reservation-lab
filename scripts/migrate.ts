@@ -13,7 +13,7 @@ import { Client, DatabaseError } from 'pg'
 
 // An arbitrary number that identifies "the migration lock" to Postgres. Any
 // session holding it makes other runners fail fast instead of colliding.
-const LOCK_KEY = 4_721_001
+export const LOCK_KEY = 4_721_001
 
 const MIGRATION_FILE = /^(\d{3,})_[a-z0-9_]+\.sql$/
 
@@ -172,10 +172,19 @@ export async function runMigrations({
   }
 }
 
-async function applyPending(
+/**
+ * 'own-transactions': each file runs in its own transaction (db:migrate).
+ * 'caller-transaction': the caller already opened one and will commit it
+ * (db:reset), so no BEGIN, COMMIT or ROLLBACK is issued here and a failure
+ * simply propagates.
+ */
+export type TransactionMode = 'own-transactions' | 'caller-transaction'
+
+export async function applyPending(
   client: Client,
   files: readonly MigrationFile[],
   log: (message: string) => void,
+  mode: TransactionMode = 'own-transactions',
 ): Promise<string[]> {
   await client.query(`
     CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -194,25 +203,40 @@ async function applyPending(
     new Map(rows.map((row) => [row.version, row.checksum])),
   )
 
+  const runOne = async (migration: MigrationFile) => {
+    // No parameters, so Postgres' "simple query" mode is used, which allows
+    // a file with many statements. (Files must not contain BEGIN/COMMIT.)
+    await client.query(migration.sql)
+    await client.query(
+      'INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)',
+      [migration.version, migration.filename, migration.checksum],
+    )
+  }
+
   const applied: string[] = []
   for (const migration of pending) {
-    try {
-      await client.query('BEGIN')
-      // No parameters, so Postgres' "simple query" mode is used, which allows
-      // a file with many statements. (Files must not contain BEGIN/COMMIT.)
-      await client.query(migration.sql)
-      await client.query(
-        'INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)',
-        [migration.version, migration.filename, migration.checksum],
-      )
-      await client.query('COMMIT')
-    } catch (error) {
-      // Undo everything this file did. Earlier migrations stay applied.
-      await client.query('ROLLBACK').catch(() => {})
-      throw new MigrationError(
-        `${migration.filename} failed and was rolled back: ${describeError(error)}`,
-        { cause: error },
-      )
+    if (mode === 'caller-transaction') {
+      try {
+        await runOne(migration)
+      } catch (error) {
+        throw new MigrationError(
+          `${migration.filename} failed: ${describeError(error)}`,
+          { cause: error },
+        )
+      }
+    } else {
+      try {
+        await client.query('BEGIN')
+        await runOne(migration)
+        await client.query('COMMIT')
+      } catch (error) {
+        // Undo everything this file did. Earlier migrations stay applied.
+        await client.query('ROLLBACK').catch(() => {})
+        throw new MigrationError(
+          `${migration.filename} failed and was rolled back: ${describeError(error)}`,
+          { cause: error },
+        )
+      }
     }
     log(`applied ${migration.filename}`)
     applied.push(migration.filename)
